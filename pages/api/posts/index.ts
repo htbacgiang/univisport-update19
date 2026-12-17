@@ -46,7 +46,7 @@ const createNewPost: NextApiHandler = async (req, res) => {
     const silo = parseSiloFields(body, { requireSilo: true });
     if (silo.error) return res.status(400).json({ error: silo.error });
 
-    const { title, seoTitle, content, slug, meta, category, thumbnailUrl, isFeatured: isFeaturedRaw, isDirectPost: isDirectPostRaw, faqs: faqsRaw, postAuthorId, keywords } = body;
+    const { title, seoTitle, content, slug, meta, category, thumbnailUrl, isFeatured: isFeaturedRaw, isDirectPost: isDirectPostRaw, faqs: faqsRaw, postAuthorId, keywords, focusKeyword } = body;
     // Bài nổi bật (trang chủ / blog) do admin quản lý.
     const isFeatured = isAdmin && isFeaturedRaw === "true";
     const isDirectPost = isDirectPostRaw === "true";
@@ -85,6 +85,7 @@ const createNewPost: NextApiHandler = async (req, res) => {
       faqs,
       postAuthor: (postAuthorId && postAuthorId !== "undefined" && postAuthorId !== "null" && postAuthorId !== "") ? postAuthorId : null,
       keywords: keywords || "",
+      focusKeyword: typeof focusKeyword === "string" ? focusKeyword.trim() : "",
       // Người tạo: biên tập viên chỉ được sửa/xoá bài có author là chính mình.
       author: session.user.id,
       ...silo.update,

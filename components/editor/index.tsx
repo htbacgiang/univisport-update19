@@ -489,6 +489,7 @@ const Editor: FC<Props> = ({
       formData.append("faqs", JSON.stringify(faqs));
       formData.append("postAuthorId", postAuthorId);
       formData.append("keywords", post.keywords || "");
+      formData.append("focusKeyword", post.focusKeyword || "");
       appendSilo(formData);
 
       if (post.id) {
@@ -620,6 +621,7 @@ const Editor: FC<Props> = ({
             formData.append("faqs", JSON.stringify(faqs));
             formData.append("postAuthorId", postAuthorId);
             formData.append("keywords", post.keywords || "");
+            formData.append("focusKeyword", post.focusKeyword || "");
             appendSilo(formData);
 
             if (post.thumbnail instanceof File) {
@@ -658,7 +660,7 @@ const Editor: FC<Props> = ({
     setPost({ ...post, title: target.value });
 
   const updateKeywords: ChangeEventHandler<HTMLInputElement> = ({ target }) =>
-    setPost({ ...post, keywords: target.value });
+    setPost((prev) => ({ ...prev, keywords: target.value }));
 
   // Dùng functional update: tránh closure cũ ghi đè thay đổi khác khi SEOForm gọi onChange liên tiếp.
   const updateSeoValue = (result: SeoResult) => setPost((prev) => ({ ...prev, ...result }));

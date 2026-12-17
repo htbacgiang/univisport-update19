@@ -42,16 +42,14 @@ async function connectDb() {
   return cached.conn;
 }
 
-async function disconnectDb() {
-  if (process.env.NODE_ENV === "production") {
-    if (cached.conn) {
-      await mongoose.disconnect();
-      cached.conn = null;
-      cached.promise = null;
-      connection.isConnected = 0;
-    }
-  }
-}
+/**
+ * Không làm gì (17/12/2026). Trước đây trên production hàm này gọi mongoose.disconnect(), ngắt kết nối
+ * DÙNG CHUNG của cả tiến trình: request khác đang truy vấn cùng lúc (vd. /api/posts/silo-options chạy song song
+ * với /api/authors trên trang sửa bài) lỗi "MongoNotConnectedError: Client must be connected before running
+ * operations" → 500, hoặc bước kiểm tra quyền đọc DB thất bại → 403 nhầm. Kết nối được giữ và tái sử dụng
+ * (connectDb ở trên); giữ hàm để các nơi đang gọi không phải sửa.
+ */
+async function disconnectDb() {}
 
 const db = { connectDb, disconnectDb };
 export default db;

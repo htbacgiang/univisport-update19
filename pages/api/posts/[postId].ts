@@ -107,6 +107,7 @@ const updatePost = async (req: NextApiRequest, res: NextApiResponse, session: an
       postAuthorId,
       keywords,
       seoTitle,
+      focusKeyword,
     } = body as any;
 
     // Silo: chỉ ghi trường được gửi lên. Bài chưa có silo vẫn sửa được (chờ migration),
@@ -150,6 +151,8 @@ const updatePost = async (req: NextApiRequest, res: NextApiResponse, session: an
         ? postAuthorId
         : null;
     if (keywords !== undefined) post.keywords = keywords;
+    // Trước 17/12/2026 trường này bị bỏ qua khi bấm Cập nhật.
+    if (focusKeyword !== undefined) post.focusKeyword = String(focusKeyword).trim();
     Object.assign(post, silo.update);
 
     // Cập nhật tags nếu có

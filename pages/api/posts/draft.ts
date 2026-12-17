@@ -52,7 +52,7 @@ const saveDraft = async (req: NextApiRequest, res: NextApiResponse, session: any
       tags = [];
     }
 
-    const { title, seoTitle, content, slug, meta, category, focusKeyword, thumbnailUrl, isDirectPost, faqs: faqsRaw, postAuthorId } = fields as any;
+    const { title, seoTitle, content, slug, meta, category, focusKeyword, keywords, thumbnailUrl, isDirectPost, faqs: faqsRaw, postAuthorId } = fields as any;
     const isDirectPostBool = isDirectPost === "true";
     let faqs = [];
     try {
@@ -87,7 +87,9 @@ const saveDraft = async (req: NextApiRequest, res: NextApiResponse, session: any
         existingPost.meta = meta || existingPost.meta || existingPost.title || "Bản nháp bài viết";
         existingPost.tags = tags;
         if (category !== undefined) existingPost.category = category;
-        existingPost.focusKeyword = focusKeyword || existingPost.focusKeyword;
+        // Chỉ ghi trường được gửi lên (cho phép xoá trắng). Trước 17/12/2026 "keywords" không được lưu khi lưu nháp.
+        if (focusKeyword !== undefined) existingPost.focusKeyword = String(focusKeyword).trim();
+        if (keywords !== undefined) existingPost.keywords = String(keywords).trim();
         existingPost.isDraft = true;
         if (isDirectPost !== undefined) existingPost.isDirectPost = isDirectPostBool;
         existingPost.faqs = faqs;
@@ -127,7 +129,8 @@ const saveDraft = async (req: NextApiRequest, res: NextApiResponse, session: any
         meta: meta || title || "Bản nháp bài viết",
         tags,
         category: category || "",
-        focusKeyword: focusKeyword || "",
+        focusKeyword: typeof focusKeyword === "string" ? focusKeyword.trim() : "",
+        keywords: typeof keywords === "string" ? keywords.trim() : "",
         author: session.user.id,
         isDraft: true,
         isDirectPost: isDirectPostBool,
